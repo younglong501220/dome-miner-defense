@@ -192,6 +192,52 @@ export class GameEngine {
     audio.stopLaserLoop();
   }
 
+  // ==================== 存檔 ====================
+  /** 只在兩波之間（採礦階段）存檔，避免存到戰鬥中途 */
+  public canSave(): boolean {
+    return !this.waveActive && (this.state === 'PLAYING' || this.state === 'PAUSED');
+  }
+
+  public toSaveData() {
+    return {
+      v: 1 as const,
+      difficulty: this.difficulty,
+      grid: this.grid,
+      relicLoc: this.relicLoc,
+      relicExcavated: this.relicExcavated,
+      relicDelivered: this.relicDelivered,
+      dome: this.dome,
+      player: { x: this.player.x, y: this.player.y, facing: this.player.facing, inDome: this.player.inDome, carriedItems: this.player.carriedItems },
+      resources: this.resources,
+      upgrades: this.upgrades,
+      items: this.items,
+      wave: this.wave,
+      waveTimer: this.waveTimer,
+      stats: this.stats,
+    };
+  }
+
+  public applySaveData(d: ReturnType<GameEngine['toSaveData']> | null): boolean {
+    if (!d || d.v !== 1 || !Array.isArray(d.grid) || !d.grid.length) return false;
+    this.difficulty = d.difficulty;
+    this.grid = d.grid;
+    this.relicLoc = d.relicLoc;
+    this.relicExcavated = d.relicExcavated;
+    this.relicDelivered = d.relicDelivered;
+    Object.assign(this.dome, d.dome);
+    Object.assign(this.player, d.player, { vx: 0, vy: 0, controllingLaser: false });
+    this.resources = d.resources;
+    this.upgrades = d.upgrades;
+    this.items = d.items;
+    this.wave = d.wave;
+    this.waveTimer = d.waveTimer;
+    this.waveActive = false;
+    this.stats = d.stats;
+    this.camera.targetY = Math.max(0, this.player.y - this.canvas.height / 2);
+    this.camera.y = this.camera.targetY;
+    return true;
+  }
+
   public start() {
     this.state = 'PLAYING';
     this.lastTime = performance.now();

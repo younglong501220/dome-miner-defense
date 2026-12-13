@@ -9,6 +9,10 @@ import { HowToPlayModal } from './components/HowToPlayModal';
 import { audio } from './game/audio';
 import { GameState } from './game/types';
 import { Volume2, VolumeX, ShieldCheck } from 'lucide-react';
+import { readSave, writeSave, clearSave, startAutoSave, showSaveToast } from './saveGame';
+
+// 本機存檔：在兩波之間自動記下地形、資源、升級、波數與圓頂狀態
+const SAVE_KEY = 'dome-miner-defense-save-v1';
 
 export default function App() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -46,6 +50,13 @@ export default function App() {
 
     const engine = new GameEngine(canvas);
     engineRef.current = engine;
+    if (engine.applySaveData(readSave(SAVE_KEY))) {
+      showSaveToast(`已讀取上次的進度（第 ${engine.wave} 波）`);
+    }
+    const stopAutoSave = startAutoSave(() => {
+      if (engine.state === 'GAME_OVER' || engine.state === 'VICTORY') clearSave(SAVE_KEY);
+      else if (engine.canSave()) writeSave(SAVE_KEY, engine.toSaveData());
+    });
 
     engine.onStateChange = (newState) => {
       setGameState(newState);
@@ -205,6 +216,7 @@ export default function App() {
     window.addEventListener('blur', handleWindowBlur);
 
     return () => {
+      stopAutoSave();
       clearTimeout(focusTimer);
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
@@ -223,6 +235,7 @@ export default function App() {
   const handleRestart = () => {
     audio.init();
     if (!engineRef.current) return;
+    clearSave(SAVE_KEY);
     engineRef.current.resetGame();
     engineRef.current.start();
     setIsUpgradeOpen(false);
