@@ -241,7 +241,7 @@ export default function App() {
         {/* Zone 1: Single text element wordmark */}
         <span className="text-lg font-black tracking-wider text-slate-100 whitespace-nowrap shrink-0 flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_#f59e0b]" />
-          DOME KEEPER 穹頂守護者
+          DOME MINER 穹頂礦工
         </span>
 
         {/* Zone 2: Clean single-line text navigation links */}
@@ -387,7 +387,7 @@ export default function App() {
 
       {/* Footer */}
       <footer className="w-full max-w-7xl px-6 py-3 border-t border-slate-800/80 text-center text-xs text-slate-400 flex items-center justify-between">
-        <span>© 2026 Dome Keeper 穹頂守護者 · 網頁忠實致敬版</span>
+        <span>© 2026 穹頂礦工 Dome Miner · 原創網頁版</span>
         <span className="flex items-center gap-1.5 text-slate-400">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
           Web Audio 合成音效 · Canvas 原生 60FPS
